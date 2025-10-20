@@ -1,0 +1,29 @@
+version: '3.8'
+services:
+  dd-base:
+    build:
+      context: .
+      dockerfile: Dockerfile.base
+    image: dd-base:latest
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dd:latest
+    depends_on:
+      - dd-base
+    network_mode: host
+    privileged: true
+    volumes:
+      - dist:/dist
+      - /dev:/dev
+      - /run/udev/:/run/udev/
+    environment:
+      - ROS_DOMAIN_ID=0
+    entrypoint: ["/app/docker_entrypoint.sh"]
+    stdin_open: true
+    tty: true
+
+volumes:
+  dist:
